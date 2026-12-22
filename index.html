@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PureMeta — Free AI Label, C2PA, EXIF & GPS Metadata Remover for Photos & Videos (100% Local)</title>
+  <meta name="description" content="Free, private metadata remover. Strip C2PA Content Credentials, AI labels, EXIF, GPS location, XMP edit history and ComfyUI / Stable Diffusion prompts from JPEG, PNG and WebP images and MP4 / MOV videos, 100% in your browser. No uploads." />
+  <meta name="author" content="Rana Shahzaib" />
+  <meta name="theme-color" content="#FAFAFA" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PureMeta" />
+  <meta property="og:title" content="PureMeta — Free AI Label, C2PA, EXIF & GPS Metadata Remover" />
+  <meta property="og:description" content="Inspect and remove hidden metadata (C2PA, EXIF, GPS, XMP, AI prompts) from JPEG, PNG, WebP, MP4 and MOV. Runs entirely in your browser." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="PureMeta — Free AI Label, C2PA, EXIF & GPS Metadata Remover" />
+  <meta name="twitter:description" content="Remove C2PA, EXIF, GPS and AI prompt metadata from photos, 100% locally in your browser." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" integrity="sha384-ieG+IKD0d/ZPXyCBTMVAbqsQdns8QGJR/e26WMw7M4fkaI/rHcS/YIoi+ah9WGge" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script defer src="js/metadata-engine.js"></script>
+  <script defer src="js/video-engine.js"></script>
+  <script defer src="js/canvas-pipeline.js"></script>
+  <script defer src="js/app.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do I remove EXIF data from a photo?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Drop or paste your JPEG, PNG or WebP files into PureMeta and keep Lossless mode selected. The EXIF block is deleted from the file structure and you can download the cleaned image individually or as a ZIP. Nothing is uploaded." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does removing metadata remove the GPS location from my photos?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. GPS coordinates are stored inside EXIF (and sometimes XMP). PureMeta removes both, and the Forensic Diff shows whether a location was found before cleaning." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is C2PA and can I remove it from AI-generated images?",
+        "acceptedAnswer": { "@type": "Answer", "text": "C2PA (Content Credentials) is a signed provenance manifest that tools like ChatGPT, DALL-E and Adobe Firefly embed in images. PureMeta removes the C2PA manifest stored in JPEG APP11, PNG caBX and WebP C2PA chunks. It cannot remove invisible pixel watermarks such as SynthID. Follow the disclosure rules of any platform where you publish AI content." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do Instagram, Facebook, Threads or TikTok show an \"AI Info\" or \"Made with AI\" label?",
+        "acceptedAnswer": { "@type": "Answer", "text": "These platforms read industry-standard signals embedded in the file, mainly C2PA Content Credentials and the IPTC DigitalSourceType field. Editing tools with generative features (for example generative fill) also write these, which is why lightly edited real photos are sometimes labeled. PureMeta shows and removes these metadata signals, but platforms may also detect invisible watermarks or use classifiers, and their rules require you to disclose realistic AI-generated content." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my photos uploaded to a server?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. All parsing and cleaning runs locally in your browser using JavaScript. Your files never leave your device and the tool works offline once loaded." }
+      },
+      {
+        "@type": "Question",
+        "name": "Will removing metadata reduce image quality?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Not in Lossless mode: only metadata bytes are removed and the compressed pixel data is copied unchanged. Deep Fresh Export, format conversion and brush edits re-encode the image at high quality (JPEG 98%, WebP 95% or lossless PNG)." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does PureMeta support WebP images?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. WebP files are cleaned losslessly by removing EXIF, XMP and C2PA RIFF chunks and rewriting the RIFF size header. You can also convert any image to WebP, PNG or JPEG." }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does my photo look rotated after removing EXIF?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Phones often store rotation as an EXIF Orientation tag instead of rotating the pixels. Removing EXIF removes that tag. Use Deep Fresh Export to bake the correct rotation into the pixels." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can PureMeta remove GPS location and metadata from MP4 or MOV videos?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Switch to Video and drop MP4 or MOV files up to 100 MB. PureMeta reads the ISO BMFF box tree in your browser, reports GPS (©xyz, loci and Apple location keys), camera, software, XMP and C2PA data, and overwrites those boxes in place with zero-filled free boxes of the same size. Chunk offsets and every audio and video frame stay byte-for-byte identical, so nothing is re-encoded. Location stored inside timed telemetry tracks, such as GoPro GPMF, cannot be removed without re-muxing and is flagged instead." }
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col font-sans antialiased relative overflow-x-hidden">
+
+  <!-- Animated ambient mesh background -->
+  <div class="ambient-bg pointer-events-none -z-10" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--violet"></div>
+    <div class="ambient-orb ambient-orb--pink"></div>
+    <div class="ambient-orb ambient-orb--amber"></div>
+  </div>
+
+  <!-- Floating dark pill navbar -->
+  <header id="siteHeader" class="sticky top-3 mt-3 z-40 px-3 sm:px-4 pointer-events-none">
+    <div class="relative max-w-6xl mx-auto pointer-events-auto">
+      <div class="nav-pill bg-[#0B0B0F]/95 backdrop-blur-xl text-white rounded-full h-14 pl-3 pr-2 sm:px-5 shadow-xl border border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+          <a href="#" class="flex items-center gap-2 flex-shrink-0 min-h-[40px] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60" aria-label="PureMeta home">
+            <svg class="w-7 h-7" viewBox="0 0 32 32" aria-hidden="true">
+              <g fill="#FFFFFF">
+                <circle cx="16" cy="4" r="2.2" /><circle cx="10" cy="5.61" r="2.2" /><circle cx="5.61" cy="10" r="2.2" />
+                <circle cx="4" cy="16" r="2.2" /><circle cx="5.61" cy="22" r="2.2" /><circle cx="10" cy="26.39" r="2.2" />
+                <circle cx="16" cy="28" r="2.2" /><circle cx="22" cy="26.39" r="2.2" /><circle cx="26.39" cy="22" r="2.2" />
+                <circle cx="22" cy="16" r="1.7" /><circle cx="19" cy="21.2" r="1.7" /><circle cx="13" cy="21.2" r="1.7" />
+                <circle cx="10" cy="16" r="1.7" /><circle cx="13" cy="10.8" r="1.7" /><circle cx="19" cy="10.8" r="1.7" />
+                <circle cx="16" cy="16" r="2" />
+              </g>
+              <circle cx="22" cy="5.61" r="2.2" fill="#A78BFA" />
+              <circle cx="26.39" cy="10" r="2.2" fill="#F472B6" />
+              <circle cx="28" cy="16" r="2.2" fill="#FB923C" />
+            </svg>
+            <span class="text-[15px] sm:text-base font-extrabold tracking-tight">PureMeta</span>
+          </a>
+          <!-- Free tools dropdown: hover (mouse) or tap; the pt-2.5 padding is the invisible hover bridge -->
+          <div id="toolsDropdownWrap" class="relative">
+            <button type="button" id="toolsToggle" aria-expanded="false" aria-controls="toolsMegaMenu"
+                    class="hidden md:inline-flex items-center gap-1 h-10 px-3 rounded-full text-sm font-medium text-white/75 hover:text-white hover:bg-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+              Free tools <i data-lucide="chevron-down" class="tools-chevron w-4 h-4 transition-transform"></i>
+            </button>
+            <div id="toolsMegaMenu" class="mega-menu opacity-0 -translate-y-2 absolute left-0 top-full pt-2.5 z-50" role="region" aria-label="Free tools" aria-hidden="true">
+              <div class="mega-panel mt-1.5 rounded-3xl p-5 sm:p-6 text-white text-left">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6">
+                  <div>
+                    <h3 class="mega-heading">Check</h3>
+                    <div class="mt-2 space-y-1">
+                      <button type="button" class="mega-item" data-preset="inspect"><span class="mega-icon text-violet-300"><i data-lucide="scan-search" class="w-4 h-4"></i></span><span><span class="mega-title">Metadata Inspector</span><span class="mega-desc">See every hidden field before you share</span></span></button>
+                      <button type="button" class="mega-item" data-preset="check-ai"><span class="mega-icon text-pink-300"><i data-lucide="sparkles" class="w-4 h-4"></i></span><span><span class="mega-title">AI Label &amp; C2PA Checker</span><span class="mega-desc">Find Content Credentials and AI tags</span></span></button>
+                      <button type="button" class="mega-item" data-preset="check-gps"><span class="mega-icon text-orange-300"><i data-lucide="map-pin" class="w-4 h-4"></i></span><span><span class="mega-title">GPS Location Finder</span><span class="mega-desc">Reveal coordinates in photos and videos</span></span></button>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 class="mega-heading">Clean Images</h3>
+                    <div class="mt-2 space-y-1">
+                      <button type="button" class="mega-item" data-preset="lossless"><span class="mega-icon text-emerald-300"><i data-lucide="lock" class="w-4 h-4"></i></span><span><span class="mega-title">Lossless EXIF Remover</span><span class="mega-desc">JPEG, PNG &amp; WebP, pixels untouched</span></span></button>
+                      <button type="button" class="mega-item" data-preset="fresh"><span class="mega-icon text-sky-300"><i data-lucide="wand-sparkles" class="w-4 h-4"></i></span><span><span class="mega-title">Deep Fresh Export</span><span class="mega-desc">Redraw into a brand-new file</span></span></button>
+                      <button type="button" class="mega-item" data-preset="social"><span class="mega-icon text-violet-300"><i data-lucide="crop" class="w-4 h-4"></i></span><span><span class="mega-title">Social-Safe Export</span><span class="mega-desc">1.5% crop, 1440 px, 92% JPEG</span></span></button>
+                    </div>
+                  </div>
+                  <div>
+                    <h3 class="mega-heading">Video &amp; Extras</h3>
+                    <div class="mt-2 space-y-1">
+                      <button type="button" class="mega-item" data-preset="video"><span class="mega-icon text-orange-300"><i data-lucide="clapperboard" class="w-4 h-4"></i></span><span><span class="mega-title">MP4 / MOV Scrubber <span class="mega-new">New</span></span><span class="mega-desc">Lossless video metadata removal</span></span></button>
+                      <button type="button" class="mega-item" data-preset="brush"><span class="mega-icon text-pink-300"><i data-lucide="brush" class="w-4 h-4"></i></span><span><span class="mega-title">Blur &amp; Redact Brush</span><span class="mega-desc">Hide faces, plates and logos</span></span></button>
+                      <button type="button" class="mega-item" data-preset="audit"><span class="mega-icon text-emerald-300"><i data-lucide="file-check-2" class="w-4 h-4"></i></span><span><span class="mega-title">SHA-256 Audit Report</span><span class="mega-desc">Prove what was removed, file by file</span></span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span class="text-xs text-white/50 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Every tool runs 100% in your browser. No uploads, no sign-up needed.</span>
+                  <a href="#tool" data-preset="all" class="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-white/80 min-h-[40px]">All free tools <i data-lucide="arrow-right" class="w-4 h-4"></i></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-white/70" aria-label="Main">
+          <a href="#how" class="inline-flex items-center h-10 px-3 rounded-full hover:text-white hover:bg-white/10 transition">How it works</a>
+          <a href="#compare" class="inline-flex items-center h-10 px-3 rounded-full hover:text-white hover:bg-white/10 transition">Compare</a>
+          <a href="#faq" class="inline-flex items-center h-10 px-3 rounded-full hover:text-white hover:bg-white/10 transition">FAQ</a>
+        </nav>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+          <button type="button" data-open="proofModal" title="0 Bytes Uploaded: see the live proof"
+                  class="tap-expand inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-emerald-300 bg-emerald-400/10 hover:bg-emerald-400/20 border border-emerald-400/30 px-2.5 py-1 rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+            </span>
+            0 Bytes
+          </button>
+          <button type="button" id="accountBtn" aria-label="Create an account" aria-expanded="false"
+                  class="account-btn inline-flex items-center justify-center gap-1.5 h-10 min-w-[2.5rem] sm:px-4 bg-white text-slate-950 text-sm font-bold rounded-full hover:bg-slate-100 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60">
+            <span id="navAvatar" class="avatar-dot hidden w-7 h-7 text-xs" aria-hidden="true"></span>
+            <span class="account-icon sm:hidden"><i data-lucide="user-round-plus" class="w-4 h-4"></i></span>
+            <span id="accountLabel" class="hidden sm:inline whitespace-nowrap max-w-[9rem] truncate">Create an account</span>
+            <span class="account-chevron hidden"><i data-lucide="chevron-down" class="w-4 h-4 text-white/60"></i></span>
+          </button>
+          <button type="button" id="menuToggle" class="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                  aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+            <i data-lucide="menu" class="w-5 h-5 menu-icon-open"></i>
+            <i data-lucide="x" class="w-5 h-5 menu-icon-close hidden"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Signed-in user menu -->
+      <div id="userMenu" class="mega-panel hidden absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-3xl p-4 text-white" role="region" aria-label="Your account">
+        <div class="flex items-center gap-3">
+          <span id="userMenuAvatar" class="avatar-dot w-10 h-10 text-sm" aria-hidden="true"></span>
+          <div class="min-w-0">
+            <div id="userMenuName" class="text-sm font-semibold truncate"></div>
+            <div id="userMenuSub" class="text-xs text-white/50 truncate"></div>
+          </div>
+        </div>
+        <h3 class="mega-heading mt-4">Saved presets</h3>
+        <ul id="userMenuPrefs" class="mt-2 space-y-1 text-xs"></ul>
+        <div class="mt-4 pt-3 border-t border-white/10 grid grid-cols-2 gap-2">
+          <button type="button" id="userMenuManage" class="mobile-link justify-center text-xs font-semibold bg-white/5"><i data-lucide="settings-2" class="w-3.5 h-3.5"></i> Manage</button>
+          <button type="button" id="userMenuSignOut" class="mobile-link justify-center text-xs font-semibold bg-white/5"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out</button>
+        </div>
+      </div>
+
+      <!-- Mobile / tablet menu (< 1024px) -->
+      <nav id="mobileMenu" class="mega-panel lg:hidden hidden absolute left-0 right-0 top-full mt-2 rounded-3xl p-3 text-white" aria-label="Mobile">
+        <div class="flex flex-wrap gap-1 text-sm font-medium">
+          <a href="#how" class="mobile-link whitespace-nowrap"><i data-lucide="list-ordered" class="w-4 h-4 text-white/50"></i> How it works</a>
+          <a href="#compare" class="mobile-link whitespace-nowrap"><i data-lucide="columns-2" class="w-4 h-4 text-white/50"></i> Compare</a>
+          <a href="#faq" class="mobile-link whitespace-nowrap"><i data-lucide="circle-help" class="w-4 h-4 text-white/50"></i> FAQ</a>
+        </div>
+        <h3 class="mega-heading px-3 mt-3 md:hidden">Free tools</h3>
+        <div class="grid grid-cols-2 gap-1 mt-1 text-sm md:hidden">
+          <button type="button" class="mobile-link" data-preset="lossless"><i data-lucide="image" class="w-4 h-4 text-emerald-300"></i> Clean Images</button>
+          <button type="button" class="mobile-link" data-preset="video"><i data-lucide="clapperboard" class="w-4 h-4 text-orange-300"></i> Clean Videos</button>
+          <button type="button" class="mobile-link" data-preset="check-ai"><i data-lucide="sparkles" class="w-4 h-4 text-pink-300"></i> AI &amp; C2PA</button>
+          <button type="button" class="mobile-link" data-preset="social"><i data-lucide="crop" class="w-4 h-4 text-violet-300"></i> Social-Safe</button>
+          <button type="button" class="mobile-link" data-preset="inspect"><i data-lucide="scan-search" class="w-4 h-4 text-violet-300"></i> Inspector</button>
+          <button type="button" class="mobile-link" data-open="privacyModal"><i data-lucide="lock" class="w-4 h-4 text-white/50"></i> Privacy</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative flex-1 w-full">
+
+    <div class="relative max-w-6xl mx-auto px-3 sm:px-4 pt-6 sm:pt-8 pb-8">
+
+      <!-- Hero -->
+      <section class="text-center mb-4">
+        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-slate-600 bg-white/80 border border-slate-200 px-3 py-1 rounded-full mb-3 shadow-sm max-w-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#7C3AED]"></span>
+          C2PA • EXIF • GPS • ComfyUI • MP4 &amp; MOV Scrubber
+        </div>
+        <h1 class="text-[2rem] sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-[#0A0A0A] leading-[1.06] mb-3">
+          Privacy Partner for<br class="hidden sm:block lg:hidden" />
+          <span id="heroWord" class="gradient-text">Clean Images</span>
+        </h1>
+        <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+          Inspect and clean up to 30 photos (JPEG, PNG, WebP) or MP4/MOV videos at once. GPS location, camera details,
+          AI prompts and Content Credentials are removed inside your browser.
+        </p>
+
+        <div class="soft-pill inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-3xl sm:rounded-full px-4 sm:pl-5 sm:pr-2 py-2.5 sm:py-1.5 mt-4 max-w-full">
+          <span class="text-sm font-semibold text-slate-800">Say no more to:</span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-full pl-1 pr-3 py-1">
+            <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center"><i data-lucide="x" class="w-3 h-3"></i></span> Server Uploads
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-full pl-1 pr-3 py-1">
+            <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center"><i data-lucide="x" class="w-3 h-3"></i></span> GPS &amp; Camera Leaks
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-full pl-1 pr-3 py-1">
+            <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center"><i data-lucide="x" class="w-3 h-3"></i></span> Hidden C2PA &amp; AI Tags
+          </span>
+        </div>
+      </section>
+
+      <!-- Image | Video switcher -->
+      <div class="flex justify-center mb-3">
+        <div id="mediaSwitch" role="radiogroup" aria-label="File type" class="media-switch inline-flex items-center gap-1 p-1 rounded-full">
+          <button type="button" role="radio" id="mediaImage" data-media="image" aria-checked="true" class="media-btn">
+            <i data-lucide="image" class="w-4 h-4"></i> Image
+          </button>
+          <button type="button" role="radio" id="mediaVideo" data-media="video" aria-checked="false" class="media-btn">
+            <i data-lucide="clapperboard" class="w-4 h-4"></i> Video
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">MP4 · MOV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unified glass tool card -->
+      <section id="tool" class="glass-card rounded-3xl p-4 sm:p-5 scroll-mt-24" aria-label="Metadata cleaner">
+
+        <!-- Image: mode + output format -->
+        <div id="imageOptions" class="flex flex-col lg:flex-row gap-3">
+          <div id="modeGroup" role="radiogroup" aria-label="Cleaning mode" class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" role="radio" data-mode="lossless" aria-checked="true"
+                    class="mode-btn mode-card text-left rounded-2xl px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+              <div class="flex items-center gap-2.5">
+                <span class="mode-icon w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"><i data-lucide="lock" class="w-4 h-4"></i></span>
+                <span class="text-sm font-semibold text-slate-900">Lossless <span class="text-slate-500 font-normal">(Original)</span></span>
+                <span class="ml-auto text-[10px] font-bold uppercase tracking-wider text-white bg-[#0A0A0A] px-2 py-0.5 rounded-full">Default</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Cuts metadata out byte by byte. Pixel data is never decoded or re-encoded.</p>
+            </button>
+            <button type="button" role="radio" data-mode="fresh" aria-checked="false"
+                    class="mode-btn mode-card text-left rounded-2xl px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+              <div class="flex items-center gap-2.5">
+                <span class="mode-icon w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"><i data-lucide="wand-sparkles" class="w-4 h-4"></i></span>
+                <span class="text-sm font-semibold text-slate-900">Deep Fresh Export</span>
+                <span class="ml-auto text-[10px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-full">Social-Safe</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Redraws pixels into a brand-new file. No original headers, AI labels or provenance data carried over.</p>
+            </button>
+          </div>
+          <div class="lg:w-64 rounded-2xl border border-slate-200 bg-white/60 px-4 py-3 flex flex-col sm:flex-row lg:flex-col sm:items-center lg:items-stretch justify-center sm:gap-3 lg:gap-0">
+            <span id="formatLabel" class="text-xs font-semibold text-slate-700 mb-1.5 sm:mb-0 lg:mb-1.5 flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap">
+              <i data-lucide="image" class="w-3.5 h-3.5 text-slate-500"></i> Output Format
+            </span>
+            <div id="formatDropdown" class="relative sm:flex-1 lg:flex-none">
+              <button type="button" id="formatButton" aria-haspopup="listbox" aria-expanded="false" aria-controls="formatMenu" aria-labelledby="formatLabel formatValue"
+                      class="format-btn w-full flex items-center justify-between gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-800 text-left">
+                <span id="formatValue" class="truncate">Keep Original (Lossless)</span>
+                <i data-lucide="chevron-down" class="format-chevron w-4 h-4 text-slate-400 flex-shrink-0 transition-transform"></i>
+              </button>
+              <ul id="formatMenu" role="listbox" tabindex="-1" aria-labelledby="formatLabel"
+                  class="format-menu hidden absolute z-30 left-0 right-0 mt-1.5 p-1.5 rounded-2xl bg-white border border-slate-200 shadow-xl">
+                <li role="option" id="fmt-original" data-value="original" aria-selected="true" class="format-opt"><span>Keep Original <span class="format-sub">(Lossless)</span></span><i data-lucide="check" class="format-check w-4 h-4"></i></li>
+                <li role="option" id="fmt-png" data-value="png" aria-selected="false" class="format-opt"><span>Fresh PNG <span class="format-sub">(Lossless)</span></span><i data-lucide="check" class="format-check w-4 h-4"></i></li>
+                <li role="option" id="fmt-jpeg" data-value="jpeg" aria-selected="false" class="format-opt"><span>Fresh JPEG <span class="format-sub">(98%)</span></span><i data-lucide="check" class="format-check w-4 h-4"></i></li>
+                <li role="option" id="fmt-webp" data-value="webp" aria-selected="false" class="format-opt"><span>Fresh WebP <span class="format-sub">(95%)</span></span><i data-lucide="check" class="format-check w-4 h-4"></i></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video: lossless atom scrub panel -->
+        <div id="videoPanel" class="hidden rounded-2xl border-2 border-transparent grad-pill-active px-4 py-3 flex flex-col md:flex-row md:items-center gap-3">
+          <div class="flex items-center gap-3 md:flex-1 min-w-0">
+            <span class="w-10 h-10 rounded-full bg-[#0A0A0A] text-white flex items-center justify-center flex-shrink-0"><i data-lucide="clapperboard" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-900 flex flex-wrap items-center gap-2">Lossless Video Scrub <span class="text-[10px] font-bold uppercase tracking-wider text-white bg-[#0A0A0A] px-2 py-0.5 rounded-full">No re-encode</span></div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">Metadata atoms are overwritten in place with zero-filled <code class="text-violet-700">free</code> boxes of the exact same size, so chunk offsets and every audio/video frame stay byte-for-byte identical.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 md:max-w-[17rem]">
+            <span class="atom-chip">©xyz GPS</span><span class="atom-chip">udta</span><span class="atom-chip">meta / keys</span>
+            <span class="atom-chip">XMP_</span><span class="atom-chip">C2PA uuid</span><span class="atom-chip">mvhd dates</span>
+          </div>
+        </div>
+
+        <!-- Pro Privacy toggles -->
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pro Privacy</span>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2.5 flex-1">
+            <label class="flex items-center gap-2 cursor-pointer select-none" title="Outputs names like pure_8f3a91.jpg instead of IMG_20240512_183022.jpg">
+              <input id="optRandomName" type="checkbox" class="toggle-input peer sr-only" checked />
+              <span class="toggle-track relative w-8 h-[18px] rounded-full bg-slate-300 peer-checked:bg-[#0A0A0A] transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-[14px] after:h-[14px] after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-[14px] peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400 peer-focus-visible:ring-offset-1"></span>
+              <span class="text-xs font-medium text-slate-700 flex items-center gap-1"><i data-lucide="shuffle" class="w-3.5 h-3.5 text-slate-400"></i> Randomize Filenames</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none" title="Every file inside the ZIP gets the date 2020-01-01 00:00:00 UTC">
+              <input id="optZipTime" type="checkbox" class="toggle-input peer sr-only" checked />
+              <span class="toggle-track relative w-8 h-[18px] rounded-full bg-slate-300 peer-checked:bg-[#0A0A0A] transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-[14px] after:h-[14px] after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-[14px] peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400 peer-focus-visible:ring-offset-1"></span>
+              <span class="text-xs font-medium text-slate-700 flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i> Neutralize ZIP Dates</span>
+            </label>
+            <label id="noiseLabel" class="flex items-center gap-2 select-none" title="Deep Fresh only: adds random ±2 RGB micro-noise before encoding, so every export's pixel data and file hash are unique. It does not change perceptual hashes, AI classifiers or robust watermarks such as SynthID.">
+              <input id="optNoise" type="checkbox" class="toggle-input peer sr-only" disabled />
+              <span class="toggle-track relative w-8 h-[18px] rounded-full bg-slate-300 peer-checked:bg-[#0A0A0A] transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-[14px] after:h-[14px] after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-[14px] peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400 peer-focus-visible:ring-offset-1"></span>
+              <span class="text-xs font-medium text-slate-700 flex items-center gap-1"><i data-lucide="fingerprint" class="w-3.5 h-3.5 text-slate-400"></i> Pixel Micro-Noise</span>
+              <span id="noiseHint" class="text-[10px] text-slate-400">(Deep Fresh only)</span>
+            </label>
+            <label id="socialLabel" class="flex items-center gap-2 select-none" title="Deep Fresh only: crops 1.5% from each edge, caps the longest side at 1440 px, applies a 1% tone shift and exports a 92% JPEG (unless you picked PNG or WebP). The result is a smaller, freshly encoded, upload-ready file with no metadata. Perceptual hashes, robust invisible watermarks (e.g. SynthID) and platform classifiers are designed to survive edits like these, so it does not guarantee a different hash or bypass AI detection.">
+              <input id="optSocial" type="checkbox" class="toggle-input peer sr-only" disabled />
+              <span class="toggle-track relative w-8 h-[18px] rounded-full bg-slate-300 peer-checked:bg-[#7C3AED] transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:w-[14px] after:h-[14px] after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-[14px] peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400 peer-focus-visible:ring-offset-1"></span>
+              <span class="text-xs font-medium text-slate-700 flex items-center gap-1"><i data-lucide="crop" class="w-3.5 h-3.5 text-slate-400"></i> Social-Safe Export (1.5% Crop + 92% JPEG)</span>
+              <span id="socialHint" class="text-[10px] text-slate-400">(Deep Fresh only)</span>
+            </label>
+          </div>
+          <span id="pasteHint" class="hidden lg:flex items-center gap-1.5 text-[11px] text-slate-500 whitespace-nowrap">
+            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+            Press <kbd class="px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[10px]">Ctrl+V</kbd> to paste
+          </span>
+        </div>
+        <p id="modeHint" class="text-[11px] text-slate-500 mt-2"></p>
+
+        <!-- Dropzone -->
+        <div id="dropzone" role="button" tabindex="0" aria-label="Upload images"
+             class="dropzone mt-3 rounded-3xl px-4 py-6 sm:px-7 sm:py-4 lg:px-6 lg:py-5 text-center lg:text-left cursor-pointer lg:flex lg:items-center lg:gap-5">
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple class="hidden" />
+          <div class="dz-icon w-12 h-12 mx-auto lg:mx-0 mb-3 lg:mb-0 flex-shrink-0 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-[#7C3AED]">
+            <span class="dz-icon-image"><i data-lucide="image-up" class="w-6 h-6"></i></span>
+            <span class="dz-icon-video hidden text-[#F97316]"><i data-lucide="file-video" class="w-6 h-6"></i></span>
+          </div>
+          <div class="lg:flex-1 min-w-0">
+            <p id="dzTitle" class="text-base sm:text-lg font-semibold text-slate-900">Drag &amp; drop JPEG, PNG or WebP images</p>
+            <p id="dzSub" class="text-xs text-slate-500 mt-1.5 lg:mt-1">Up to 30 images • Max 15 MB each • Paste with Ctrl+V • Processed locally on your device</p>
+          </div>
+          <span class="pill-cta mt-4 lg:mt-0 flex-shrink-0" aria-hidden="true">
+            <span id="dzCta">Choose Images</span>
+            <span class="pill-cta-icon"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>
+          </span>
+        </div>
+
+        <!-- Batch results bar -->
+        <div id="actionBar" class="hidden mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/70 px-3 sm:px-4 py-3">
+          <div class="flex items-center gap-2.5 text-sm font-medium text-slate-700">
+            <span id="summaryDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="summaryText">0 files cleaned • 0 metadata remaining</span>
+            <span id="savedTotal" class="text-slate-400 font-normal hidden lg:inline"></span>
+          </div>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <button id="clearBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-full transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear All
+            </button>
+            <button id="auditBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> <span id="auditLabel">Audit Report (.txt)</span>
+            </button>
+            <button id="downloadZipBtn" type="button" class="pill-cta pill-cta-sm col-span-2 justify-between sm:justify-start">
+              <span id="zipLabel">Download ZIP</span>
+              <span class="pill-cta-icon"><i data-lucide="arrow-down" class="w-3 h-3"></i></span>
+            </button>
+          </div>
+        </div>
+        <p id="batchTip" class="hidden mt-2 px-1 text-[11px] text-slate-400 flex items-center gap-1.5">
+          <i data-lucide="lightbulb" class="w-3.5 h-3.5 flex-shrink-0"></i>
+          <span id="batchTipText">Tip: Run PureMeta as your final step after all edits, and use the Brush tab to blur or redact corner logos, faces or other private details.</span>
+        </p>
+
+        <!-- Results -->
+        <div id="fileList" class="mt-3 space-y-2.5"></div>
+      </section>
+
+      <!-- How it works: 3-step Bento -->
+      <section id="how" class="mt-10 sm:mt-12 scroll-mt-20">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0A0A0A] text-center mb-2 tracking-tight">How PureMeta Works in 3 Steps</h2>
+        <p class="text-sm text-slate-500 text-center max-w-2xl mx-auto mb-6">Everything happens in this browser tab. There is no server to send your photos to.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <article class="step-card soft-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div>
+              <span class="text-xs font-bold tracking-[0.14em] text-slate-400">01 • DROP OR PASTE</span>
+              <div class="w-11 h-11 rounded-full bg-violet-50 text-[#7C3AED] flex items-center justify-center mt-4 mb-3"><i data-lucide="upload" class="w-5 h-5"></i></div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">Drop or Paste</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Drop up to 30 photos or videos, or press Ctrl+V to paste a screenshot. Files are read into memory, never uploaded.</p>
+            </div>
+            <div class="step-foot mt-5 pt-4 border-t border-slate-200/70 flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">JPEG</span><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">PNG</span><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">WebP</span><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">MP4</span><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700">MOV</span>
+            </div>
+          </article>
+          <article class="step-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between bg-[#0B0B0F] border border-white/10 text-white shadow-lg shadow-black/20 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div>
+              <span class="text-xs font-bold tracking-[0.14em] text-white/50">02 • BYTE-LEVEL STRIP</span>
+              <div class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center mt-4 mb-3"><i data-lucide="scissors" class="w-5 h-5"></i></div>
+              <h3 class="text-lg font-bold mb-2">Byte-Level Strip</h3>
+              <p class="text-sm text-white/70 leading-relaxed">Every JPEG segment, PNG chunk, WebP chunk and MP4/MOV atom is parsed, and GPS, camera, C2PA and AI data is cut out losslessly.</p>
+            </div>
+            <div class="step-foot mt-5 pt-4 border-t border-white/10 flex flex-wrap gap-1.5">
+              <span class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/85">APP1 EXIF</span><span class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/85">APP11 C2PA</span><span class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/85">caBX</span><span class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/85">tEXt</span><span class="text-[10px] font-mono px-2 py-1 rounded-full bg-white/10 border border-white/10 text-white/85">udta</span>
+            </div>
+          </article>
+          <article class="step-card soft-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
+            <div>
+              <span class="text-xs font-bold tracking-[0.14em] text-slate-400">03 • INSPECT &amp; EXPORT</span>
+              <div class="w-11 h-11 rounded-full bg-orange-50 text-[#F97316] flex items-center justify-center mt-4 mb-3"><i data-lucide="scan-search" class="w-5 h-5"></i></div>
+              <h3 class="text-lg font-bold text-slate-900 mb-2">Inspect &amp; Export</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Compare before and after in the Forensic Diff, blur or redact areas, then download single files, a ZIP or a SHA-256 audit report.</p>
+            </div>
+            <div class="step-foot mt-5 pt-4 border-t border-slate-200/70 flex flex-wrap gap-1.5">
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">0 Metadata Remaining ✓</span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700"><i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> SHA-256 Audit</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Compare -->
+      <section id="compare" class="mt-10 sm:mt-12 scroll-mt-20">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0A0A0A] text-center mb-2 tracking-tight">Why PureMeta Beats Other Tools</h2>
+        <p class="text-sm text-slate-500 text-center max-w-2xl mx-auto mb-6">Most online EXIF strippers upload your photo to their server and only remove part of the metadata.</p>
+        <div class="soft-card rounded-3xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-left">
+                  <th scope="col" class="px-3 sm:px-5 py-3 font-semibold text-slate-700">Feature</th>
+                  <th scope="col" class="px-3 sm:px-5 py-3 font-semibold text-[#0A0A0A] bg-violet-50/70">PureMeta (Local)</th>
+                  <th scope="col" class="px-3 sm:px-5 py-3 font-semibold text-slate-500">Typical Cloud Tools</th>
+                </tr>
+              </thead>
+              <tbody id="compareBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="mt-10 sm:mt-12 scroll-mt-20">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-[#0A0A0A] text-center mb-2 tracking-tight">Frequently Asked Questions</h2>
+        <p class="text-sm text-slate-500 text-center mb-6">Everything about removing photo metadata and AI labels privately.</p>
+        <div class="max-w-3xl mx-auto space-y-3">
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              How do I remove EXIF data from a photo?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">Drop or paste your JPEG, PNG or WebP files into the tool above and keep <strong class="text-slate-800">Lossless</strong> mode selected. The EXIF block is deleted from the file structure and you can download each cleaned image or all of them as a ZIP. Click <strong class="text-slate-800">Inspect</strong> on any file to see what was found and removed.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Does removing metadata remove the GPS location from my photos?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">Yes. GPS coordinates are stored in EXIF and sometimes in XMP, and PureMeta removes both. Files that contained a location are flagged on their card, and the Forensic Diff shows the coordinates that were embedded.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              What is C2PA and can I remove it from AI-generated images?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">C2PA (also called Content Credentials) is a signed provenance manifest that tools such as ChatGPT, DALL·E and Adobe Firefly embed in images, often marked with the IPTC source type <code class="text-violet-700 bg-violet-50 px-1 rounded">trainedAlgorithmicMedia</code>. PureMeta removes the manifest from JPEG <code class="text-violet-700 bg-violet-50 px-1 rounded">APP11</code>, PNG <code class="text-violet-700 bg-violet-50 px-1 rounded">caBX</code> and WebP <code class="text-violet-700 bg-violet-50 px-1 rounded">C2PA</code> chunks. It can't remove robust invisible pixel watermarks such as SynthID. If you publish AI-generated content, follow the disclosure rules of the platform you post on.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Why do Instagram, Facebook, Threads or TikTok show "AI Info" or "Made with AI"?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">These platforms read industry-standard signals embedded in the file, mainly C2PA Content Credentials and the IPTC <code class="text-violet-700 bg-violet-50 px-1 rounded">DigitalSourceType</code> field. Editing apps with generative features (such as generative fill or AI denoise) write these signals too, which is why lightly retouched real photos sometimes get labeled. PureMeta's Forensic Diff shows exactly which signals your file carries and removes them. Platforms may also look for invisible watermarks or run their own classifiers, and their policies require you to disclose realistic AI-generated or AI-altered content, so label it yourself where that applies.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Are my photos uploaded to a server?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">No. Every file is read, parsed and cleaned by JavaScript running in your own browser tab. Open the <button type="button" data-open="proofModal" class="text-emerald-700 font-medium underline underline-offset-2">Zero-Upload Proof</button> panel to see every network request this page has made, or disconnect from the internet after the page loads: everything keeps working.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Will removing metadata reduce image quality?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">Not in Lossless mode with <em>Keep Original</em>: only metadata bytes are removed, and the compressed image data is copied unchanged. Deep Fresh Export, the Fresh formats and brush edits re-encode the image at high quality (lossless PNG, 98% JPEG or 95% WebP). The result looks virtually identical, but it isn't bit-for-bit the same.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Does PureMeta support WebP images?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">Yes. WebP files are cleaned losslessly by removing the <code class="text-violet-700 bg-violet-50 px-1 rounded">EXIF</code>, <code class="text-violet-700 bg-violet-50 px-1 rounded">XMP</code> and <code class="text-violet-700 bg-violet-50 px-1 rounded">C2PA</code> RIFF chunks and rewriting the file size header. Animated WebPs stay animated. You can also export any image as a fresh WebP, PNG or JPEG.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Why does my photo look rotated after removing EXIF?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">Phones often save rotation as an EXIF <em>Orientation</em> tag instead of rotating the pixels, so removing EXIF also removes that tag. Affected files show an amber warning. Switch to <strong class="text-slate-800">Deep Fresh Export</strong> to bake the correct rotation into the image.</div>
+          </details>
+  <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
+              Can PureMeta remove GPS location and metadata from MP4 or MOV videos?
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">Yes. Switch to <strong class="text-slate-800">Video</strong> and drop MP4 or MOV files up to 100 MB. PureMeta reads the ISO BMFF box tree in your browser and reports GPS (<code class="text-violet-700 bg-violet-50 px-1 rounded">©xyz</code>, <code class="text-violet-700 bg-violet-50 px-1 rounded">loci</code>, Apple location keys), camera, software, XMP and C2PA data. Those boxes are overwritten in place with zero-filled <code class="text-violet-700 bg-violet-50 px-1 rounded">free</code> boxes of the same size, so chunk offsets and every audio and video frame stay byte-for-byte identical and nothing is re-encoded. Location stored inside timed telemetry tracks (such as GoPro GPMF) can't be removed without re-muxing, so PureMeta flags it instead.</div>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative bg-white/80 backdrop-blur-xl border-t border-slate-200/80 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr] gap-8 md:gap-10">
+
+        <!-- Brand -->
+        <div class="sm:col-span-2 md:col-span-1">
+          <a href="#" class="inline-flex items-center gap-2.5" aria-label="PureMeta home">
+            <svg class="w-8 h-8" viewBox="0 0 32 32" aria-hidden="true">
+              <g fill="#0A0A0A">
+                <circle cx="16" cy="4" r="2.2" /><circle cx="10" cy="5.61" r="2.2" /><circle cx="5.61" cy="10" r="2.2" />
+                <circle cx="4" cy="16" r="2.2" /><circle cx="5.61" cy="22" r="2.2" /><circle cx="10" cy="26.39" r="2.2" />
+                <circle cx="16" cy="28" r="2.2" /><circle cx="22" cy="26.39" r="2.2" /><circle cx="26.39" cy="22" r="2.2" />
+                <circle cx="22" cy="16" r="1.7" /><circle cx="19" cy="21.2" r="1.7" /><circle cx="13" cy="21.2" r="1.7" />
+                <circle cx="10" cy="16" r="1.7" /><circle cx="13" cy="10.8" r="1.7" /><circle cx="19" cy="10.8" r="1.7" />
+                <circle cx="16" cy="16" r="2" />
+              </g>
+              <circle cx="22" cy="5.61" r="2.2" fill="#7C3AED" />
+              <circle cx="26.39" cy="10" r="2.2" fill="#EC4899" />
+              <circle cx="28" cy="16" r="2.2" fill="#F97316" />
+            </svg>
+            <span class="flex items-center gap-1 text-lg font-extrabold tracking-tight text-[#0A0A0A]">
+              PureMeta
+              <svg class="w-[15px] h-[15px]" viewBox="0 0 24 24" aria-label="Verified" role="img">
+                <path fill="#3B82F6" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z" />
+                <path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </a>
+          <p class="mt-3 text-sm leading-relaxed text-slate-500 max-w-xs">100% client-side EXIF, GPS, ComfyUI &amp; C2PA metadata scrubber for photos and videos. Your files never leave your browser.</p>
+          <span class="mt-4 inline-flex items-center gap-2 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            0 Bytes Uploaded • Local RAM
+          </span>
+        </div>
+
+        <!-- Product -->
+        <nav aria-label="Product">
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-slate-900">Product</h3>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            <li><a href="#tool" data-preset="lossless" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="image" class="w-4 h-4 text-slate-400"></i>Clean Images</a></li>
+            <li><a href="#tool" data-preset="video" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="clapperboard" class="w-4 h-4 text-slate-400"></i>Clean Videos (MP4 / MOV)</a></li>
+            <li><a href="#how" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="list-ordered" class="w-4 h-4 text-slate-400"></i>How It Works</a></li>
+            <li><a href="#compare" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="scale" class="w-4 h-4 text-slate-400"></i>Compare Tools</a></li>
+            <li><a href="#faq" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="circle-help" class="w-4 h-4 text-slate-400"></i>FAQ</a></li>
+          </ul>
+        </nav>
+
+        <!-- Trust & Account -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-slate-900">Trust &amp; Account</h3>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            <li class="flex items-start gap-2 text-slate-600"><i data-lucide="file-check-2" class="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0"></i>Supported: JPEG, PNG, WebP, MP4, MOV</li>
+            <li><button type="button" data-open="privacyModal" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>Privacy Policy</button></li>
+            <li><button type="button" data-open="proofModal" class="inline-flex items-center gap-2 text-emerald-700 hover:text-emerald-800 transition"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>Zero-Upload Proof</button></li>
+            <li><button type="button" id="footerAccountBtn" class="inline-flex items-center gap-2 text-slate-600 hover:text-[#0A0A0A] transition"><i data-lucide="user-round" class="w-4 h-4 text-slate-400"></i><span id="footerAccountLabel">Create an account</span></button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200/70 pt-5 mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
+        <p>© 2026 PureMeta. 100% Client-Side Privacy.</p>
+        <p>Developed by <span class="font-semibold text-slate-900">Rana Shahzaib</span></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toasts -->
+  <div id="toastStack" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[70] flex flex-col items-end gap-2 pointer-events-none" aria-live="polite"></div>
+
+  <!-- File modal: Forensic Diff + Blur & Redact Brush -->
+  <div id="inspector" class="modal hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" data-close></div>
+    <div class="relative h-full w-full flex items-start sm:items-center justify-center p-2 sm:p-6 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-6xl max-h-full flex flex-col bg-white border border-slate-200 rounded-3xl shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5 px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200">
+          <div class="min-w-0 flex items-center gap-3 flex-1 order-1">
+            <span class="w-9 h-9 rounded-lg bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center flex-shrink-0"><i data-lucide="scan-search" class="w-4 h-4"></i></span>
+            <div class="min-w-0">
+              <h2 id="inspectorTitle" class="text-base font-semibold text-slate-900 truncate">Forensic Diff</h2>
+              <p id="inspectorSub" class="text-xs text-slate-500 truncate"></p>
+            </div>
+          </div>
+          <div role="tablist" aria-label="File tools" class="order-3 sm:order-2 w-full sm:w-auto grid grid-cols-2 sm:flex p-1 bg-slate-100 rounded-xl">
+            <button type="button" role="tab" id="tabDiff" data-tab="diff" aria-selected="true" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition"><i data-lucide="scan-search" class="w-3.5 h-3.5"></i> Forensic Diff</button>
+            <button type="button" role="tab" id="tabBrush" data-tab="brush" aria-selected="false" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition"><i data-lucide="brush" class="w-3.5 h-3.5"></i> Blur &amp; Redact Brush</button>
+          </div>
+          <button type="button" data-close aria-label="Close" class="order-2 sm:order-3 flex-shrink-0 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div id="inspectorBody" role="tabpanel" aria-labelledby="tabDiff" class="overflow-y-auto p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="brushPanel" role="tabpanel" aria-labelledby="tabBrush" class="hidden overflow-y-auto p-4 sm:p-5">
+          <div class="flex flex-col lg:flex-row gap-4">
+            <div class="flex-1 min-w-0">
+              <div class="checker rounded-xl border border-slate-200 p-2 flex items-center justify-center min-h-[240px]">
+                <div id="brushStage" class="relative inline-block max-w-full hidden">
+                  <canvas id="brushBase" class="block max-w-full max-h-[62vh] w-auto h-auto rounded"></canvas>
+                  <canvas id="brushMask" class="brush-surface absolute inset-0 w-full h-full rounded opacity-50"></canvas>
+                </div>
+                <p id="brushLoading" class="text-sm text-slate-500">Loading image…</p>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1.5"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Paint over a corner logo, face, licence plate, address or screen with mouse or touch, then press Apply.</p>
+            </div>
+            <div class="lg:w-72 space-y-4">
+              <div>
+                <div class="text-xs font-semibold text-slate-700 mb-2">Effect</div>
+                <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+                  <button type="button" data-effect="blur" class="effect-btn px-2 py-1.5 text-xs font-semibold rounded-md transition">Blur</button>
+                  <button type="button" data-effect="redact" class="effect-btn px-2 py-1.5 text-xs font-semibold rounded-md transition">Solid Redact</button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Use <strong>Solid Redact</strong> for text and numbers: blurred text can sometimes be reconstructed.</p>
+              </div>
+              <label class="block">
+                <span class="flex justify-between text-xs font-semibold text-slate-700 mb-1">Brush size <span id="brushSizeVal" class="font-mono text-slate-500">40 px</span></span>
+                <input id="brushSize" type="range" min="6" max="140" value="40" class="w-full" />
+              </label>
+              <label class="block" id="blurStrengthWrap">
+                <span class="flex justify-between text-xs font-semibold text-slate-700 mb-1">Blur strength <span id="blurStrengthVal" class="font-mono text-slate-500">18</span></span>
+                <input id="blurStrength" type="range" min="4" max="60" value="18" class="w-full" />
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="brushClearMask" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition"><i data-lucide="eraser" class="w-3.5 h-3.5"></i> Clear strokes</button>
+                <button id="brushApply" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#0A0A0A] hover:bg-neutral-800 rounded-full transition"><i data-lucide="brush" class="w-3.5 h-3.5"></i> Apply</button>
+              </div>
+              <div class="pt-3 border-t border-slate-100 space-y-2">
+                <button id="brushSave" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="check" class="w-3.5 h-3.5"></i> <span id="brushSaveLabel">Save edit to file</span></button>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="brushDiscard" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Discard</button>
+                  <button id="brushUndo" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition disabled:opacity-40 disabled:cursor-not-allowed"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i> Undo saved</button>
+                </div>
+                <p id="brushStatus" class="text-[11px] text-slate-500"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-Upload Proof Modal -->
+  <div id="proofModal" class="modal hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="proofTitle">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" data-close></div>
+    <div class="relative h-full w-full flex items-start sm:items-center justify-center p-2 sm:p-6 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-2xl max-h-full flex flex-col bg-white border border-slate-200 rounded-3xl shadow-2xl">
+        <div class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center"><i data-lucide="wifi-off" class="w-4 h-4"></i></span>
+            <div>
+              <h2 id="proofTitle" class="text-base font-semibold text-slate-900">Live Zero-Upload Proof</h2>
+              <p class="text-xs text-slate-500">Read straight from your browser's Resource Timing API, updated live.</p>
+            </div>
+          </div>
+          <button type="button" data-close aria-label="Close" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="proofBody" class="overflow-y-auto p-5 space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="modal hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" data-close></div>
+    <div class="relative h-full w-full flex items-start sm:items-center justify-center p-2 sm:p-6 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-2xl max-h-full flex flex-col bg-white border border-slate-200 rounded-3xl shadow-2xl">
+        <div class="flex items-center justify-between gap-4 px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-lg bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4"></i></span>
+            <h2 id="privacyTitle" class="text-base font-semibold text-slate-900">Privacy Policy</h2>
+          </div>
+          <button type="button" data-close aria-label="Close" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="overflow-y-auto p-5 space-y-4 text-sm text-slate-600 leading-relaxed">
+          <p><strong class="text-slate-900">Your images and videos never leave your device.</strong> PureMeta has no server-side component. Files are read with the browser's File API and processed in memory with JavaScript. Nothing you add is uploaded, stored or logged.</p>
+          <div>
+            <h3 class="text-slate-900 font-semibold mb-1">What the page loads</h3>
+            <p>When it opens, the page downloads its own code and styling from public CDNs: Tailwind CSS (cdn.tailwindcss.com), JSZip (cdnjs.cloudflare.com), Lucide icons (unpkg.com) and the Inter font (Google Fonts). Those providers see a normal page request (your IP address and browser), just as with any website. They never receive your files.</p>
+          </div>
+          <div>
+            <h3 class="text-slate-900 font-semibold mb-1">No tracking</h3>
+            <p>No analytics, cookies, advertising pixels or fingerprinting scripts. Closing the tab discards every file and result.</p>
+          </div>
+          <div>
+            <h3 class="text-slate-900 font-semibold mb-1">Optional local account</h3>
+            <p>If you create an account, your email, a salted PBKDF2 hash of your password and your preferred privacy toggles are saved in this browser's <code>localStorage</code>, on this device only. No password is stored, nothing is sent to a server and nothing syncs. Delete it from the account panel or by clearing site data.</p>
+          </div>
+          <div>
+            <h3 class="text-slate-900 font-semibold mb-1">Downloads</h3>
+            <p>Cleaned files are handed to your browser as temporary in-memory links, which are released right after each download, after brush edits replace a file, and when you click Clear All.</p>
+          </div>
+          <div>
+            <h3 class="text-slate-900 font-semibold mb-1">Verify it yourself</h3>
+            <p>Open the <button type="button" data-open="proofModal" class="text-emerald-700 font-medium underline underline-offset-2">Zero-Upload Proof</button> panel, watch your browser's DevTools Network tab while cleaning, or go offline after the page loads.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Local account modal: 2-column split (value prop | form card) -->
+  <div id="accountModal" class="modal hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" data-close></div>
+    <div class="relative h-full w-full flex items-start md:items-center justify-center p-2 sm:p-6 pointer-events-none">
+      <div class="auth-card pointer-events-auto max-w-4xl w-full max-h-full overflow-y-auto rounded-3xl bg-white/95 backdrop-blur-xl shadow-2xl border border-slate-200 p-6 sm:p-10 relative">
+        <button type="button" data-close aria-label="Close" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+
+        <div class="mt-7 sm:mt-4 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-center">
+          <!-- Left: value proposition -->
+          <section class="order-2 md:order-1" aria-label="Why create a profile">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-200/70 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-pink-600">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> FREE TO START
+            </span>
+            <h2 class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.1]">
+              Clean your first files <span class="bg-gradient-to-r from-pink-500 to-purple-500 bg-clip-text text-transparent">free, in seconds.</span>
+            </h2>
+            <p class="mt-3 text-sm sm:text-[15px] text-slate-600 leading-relaxed">Create a local PureMeta profile to save your privacy presets and clean images or videos — no card needed.</p>
+            <ul class="mt-6 space-y-4">
+              <li class="flex items-start gap-3">
+                <span class="auth-perk-icon"><i data-lucide="check" class="w-4 h-4"></i></span>
+                <span><span class="block text-sm font-bold text-slate-900">Removes C2PA &amp; AI Tags</span>
+                  <span class="block text-sm text-slate-500">Strip Content Credentials, ComfyUI prompts, and GPS metadata.</span></span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="auth-perk-icon"><i data-lucide="check" class="w-4 h-4"></i></span>
+                <span><span class="block text-sm font-bold text-slate-900">Pixel-for-pixel quality</span>
+                  <span class="block text-sm text-slate-500">Lossless byte-level cleaning or clean canvas re-export.</span></span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="auth-perk-icon"><i data-lucide="check" class="w-4 h-4"></i></span>
+                <span><span class="block text-sm font-bold text-slate-900">Private by design</span>
+                  <span class="block text-sm text-slate-500">Everything runs locally in your browser RAM and is never uploaded.</span></span>
+              </li>
+            </ul>
+            <span class="mt-7 inline-flex items-center gap-2 rounded-full bg-[#0B0B0F] text-white text-xs font-semibold px-4 py-2 shadow-lg shadow-black/10">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i> 100% Client-Side • Zero Server Uploads
+            </span>
+          </section>
+
+          <!-- Right: white form card -->
+          <div class="order-1 md:order-2 rounded-3xl bg-white border border-slate-200 shadow-sm p-5 sm:p-7">
+            <div class="flex flex-col items-center text-center">
+              <span class="inline-flex items-center gap-2">
+                <svg class="w-8 h-8" viewBox="0 0 32 32" aria-hidden="true">
+                  <g fill="#0F172A">
+                    <circle cx="16" cy="4" r="2.2" /><circle cx="10" cy="5.61" r="2.2" /><circle cx="5.61" cy="10" r="2.2" />
+                    <circle cx="4" cy="16" r="2.2" /><circle cx="5.61" cy="22" r="2.2" /><circle cx="10" cy="26.39" r="2.2" />
+                    <circle cx="16" cy="28" r="2.2" /><circle cx="22" cy="26.39" r="2.2" /><circle cx="26.39" cy="22" r="2.2" />
+                    <circle cx="22" cy="16" r="1.7" /><circle cx="19" cy="21.2" r="1.7" /><circle cx="13" cy="21.2" r="1.7" />
+                    <circle cx="10" cy="16" r="1.7" /><circle cx="13" cy="10.8" r="1.7" /><circle cx="19" cy="10.8" r="1.7" />
+                    <circle cx="16" cy="16" r="2" />
+                  </g>
+                  <circle cx="22" cy="5.61" r="2.2" fill="#A78BFA" />
+                  <circle cx="26.39" cy="10" r="2.2" fill="#F472B6" />
+                  <circle cx="28" cy="16" r="2.2" fill="#FB923C" />
+                </svg>
+                <span class="text-lg font-extrabold tracking-tight text-slate-900">PureMeta</span>
+              </span>
+              <h2 id="accountTitle" class="mt-4 text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Create your account</h2>
+              <p id="accountSub" class="mt-1 text-sm text-slate-500">Start free — no credit card required.</p>
+            </div>
+
+            <!-- Sign up / sign in -->
+            <div id="accountFormView" class="mt-5">
+              <form id="accountForm" class="space-y-3.5" novalidate>
+                <label class="block">
+                  <span class="block text-xs font-semibold text-slate-700 mb-1.5">Email address</span>
+                  <span class="auth-field">
+                    <i data-lucide="mail" class="auth-field-icon w-4 h-4"></i>
+                    <input id="accountEmail" type="email" autocomplete="email" required placeholder="Type your email" class="auth-input" />
+                  </span>
+                </label>
+                <label class="block">
+                  <span class="block text-xs font-semibold text-slate-700 mb-1.5">Password</span>
+                  <span class="auth-field">
+                    <i data-lucide="lock" class="auth-field-icon w-4 h-4"></i>
+                    <input id="accountPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="8+ characters" class="auth-input pr-12" />
+                    <button type="button" id="accountPwToggle" aria-label="Show password" aria-pressed="false"
+                            class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+                      <span class="pw-eye"><i data-lucide="eye" class="w-4 h-4"></i></span>
+                      <span class="pw-eye-off hidden"><i data-lucide="eye-off" class="w-4 h-4"></i></span>
+                    </button>
+                  </span>
+                </label>
+                <div id="accountTermsWrap" class="flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
+                  <input id="accountTerms" type="checkbox" class="mt-0.5 w-4 h-4 flex-shrink-0 rounded accent-slate-900 cursor-pointer" />
+                  <label for="accountTerms" class="cursor-pointer">I accept the
+                    <a href="#" data-open="privacyModal" data-return="accountModal" class="auth-link">Terms &amp; Conditions</a> and
+                    <a href="#" data-open="privacyModal" data-return="accountModal" class="auth-link">Privacy Policy</a></label>
+                </div>
+                <p id="accountError" role="alert" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                <button id="accountSubmit" type="submit" class="w-full h-12 rounded-full bg-[#0A0A0A] hover:bg-slate-800 text-white text-sm font-semibold shadow-lg shadow-black/15 transition disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
+                  <span id="accountSubmitLabel">Create free account</span>
+                </button>
+              </form>
+
+              <div class="my-4 flex items-center gap-3 text-xs font-medium text-slate-400" aria-hidden="true">
+                <span class="h-px flex-1 bg-slate-200"></span> or <span class="h-px flex-1 bg-slate-200"></span>
+              </div>
+
+              <button type="button" id="authGoogle" data-provider="google" class="auth-provider">
+                <svg class="w-[18px] h-[18px]" viewBox="0 0 48 48" aria-hidden="true">
+                  <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+                  <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+                  <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+                  <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+                </svg>
+                Continue with Google
+              </button>
+              <p class="mt-2 text-[11px] text-slate-500 text-center leading-snug">Instant local profile: nothing is sent to Google. Profiles live in this browser's <code>localStorage</code>; passwords are never stored, only a salted hash.</p>
+
+              <p class="mt-4 text-sm text-center text-slate-600">
+                <span id="accountSwitchText">Already have an account?</span>
+                <button type="button" id="accountSwitch" class="font-semibold text-slate-900 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 rounded">Sign in</button>
+              </p>
+            </div>
+
+            <!-- Signed-in profile -->
+            <div id="accountProfileView" class="hidden mt-5 space-y-4">
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-3">
+                <span id="accountAvatar" class="avatar-dot w-11 h-11 text-base">P</span>
+                <div class="min-w-0">
+                  <div id="accountNameShown" class="text-sm font-semibold text-slate-900 truncate"></div>
+                  <div id="accountEmailShown" class="text-xs text-slate-500 truncate"></div>
+                </div>
+              </div>
+              <div>
+                <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Saved presets</h3>
+                <ul id="accountPrefs" class="text-xs text-slate-700 space-y-1.5"></ul>
+                <p class="text-[11px] text-slate-500 mt-2">Changes to mode, format and toggles are saved automatically while you're signed in.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="accountSignOut" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-full transition"><i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out</button>
+                <button type="button" id="accountDelete" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-full transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete profile</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
