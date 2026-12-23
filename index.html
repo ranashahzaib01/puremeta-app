@@ -8,13 +8,28 @@
   <meta name="author" content="Rana Shahzaib" />
   <meta name="theme-color" content="#FAFAFA" />
   <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://puremeta-app.vercel.app/" />
+
+  <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="PureMeta" />
-  <meta property="og:title" content="PureMeta — Free AI Label, C2PA, EXIF & GPS Metadata Remover" />
-  <meta property="og:description" content="Inspect and remove hidden metadata (C2PA, EXIF, GPS, XMP, AI prompts) from JPEG, PNG, WebP, MP4 and MOV. Runs entirely in your browser." />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="PureMeta — Free AI Label, C2PA, EXIF & GPS Metadata Remover" />
-  <meta name="twitter:description" content="Remove C2PA, EXIF, GPS and AI prompt metadata from photos, 100% locally in your browser." />
+  <meta property="og:url" content="https://puremeta-app.vercel.app/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="PureMeta — Clean Images. Zero Uploads." />
+  <meta property="og:description" content="Strip C2PA Content Credentials, AI labels, EXIF, GPS and ComfyUI prompts from photos and video. Everything runs inside your browser tab, so your files never leave your device. Free, no account needed." />
+  <meta property="og:image" content="https://puremeta-app.vercel.app/og-image.png" />
+  <meta property="og:image:secure_url" content="https://puremeta-app.vercel.app/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="PureMeta — Clean Images. Zero Uploads. Strip C2PA, EXIF, GPS and AI tags from photos and video." />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PureMeta — Clean Images. Zero Uploads." />
+  <meta name="twitter:description" content="Remove C2PA, AI labels, EXIF and GPS from photos and video without uploading a thing. Runs 100% in your browser. Free, no account needed." />
+  <meta name="twitter:image" content="https://puremeta-app.vercel.app/og-image.png" />
+  <meta name="twitter:image:alt" content="PureMeta — Clean Images. Zero Uploads." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -172,7 +187,7 @@
         </nav>
 
         <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          <button type="button" data-open="proofModal" title="0 Bytes Uploaded: see the live proof"
+          <button type="button" data-open="proofModal" title="0 bytes of your files uploaded: see the live proof"
                   class="pm-bytes-badge tap-expand inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-semibold text-emerald-300 bg-emerald-400/10 hover:bg-emerald-400/20 border border-emerald-400/30 px-2.5 py-1 rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span>
@@ -520,7 +535,7 @@
               Are my photos uploaded to a server?
               <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180"></i>
             </summary>
-            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">No. Every file is read, parsed and cleaned by JavaScript running in your own browser tab. Open the <button type="button" data-open="proofModal" class="pm-tap40 text-emerald-700 font-medium underline underline-offset-2">Zero-Upload Proof</button> panel to see every network request this page has made, or disconnect from the internet after the page loads: everything keeps working.</div>
+            <div class="px-4 sm:px-5 pb-4 text-sm text-slate-600 leading-relaxed">No. Every file is read, parsed and cleaned by JavaScript running in your own browser tab. The only request this page makes after loading is a single anonymous page-view ping to Vercel Web Analytics, which carries no file data. Open the <button type="button" data-open="proofModal" class="pm-tap40 text-emerald-700 font-medium underline underline-offset-2">Zero-Upload Proof</button> panel to see every network request this page has made, or disconnect from the internet after the page loads: everything keeps working.</div>
           </details>
   <details class="group soft-card rounded-2xl open:ring-1 open:ring-violet-200">
             <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 sm:px-5 py-3.5 text-sm font-semibold text-slate-900">
@@ -737,11 +752,11 @@
           <p><strong class="text-slate-900">Your images and videos never leave your device.</strong> PureMeta has no server-side component. Files are read with the browser's File API and processed in memory with JavaScript. Nothing you add is uploaded, stored or logged.</p>
           <div>
             <h3 class="text-slate-900 font-semibold mb-1">What the page loads</h3>
-            <p>When it opens, the page downloads its own code and styling: its stylesheets come from this site itself, and JSZip (cdnjs.cloudflare.com), Lucide icons (unpkg.com) and the Inter font (Google Fonts) come from public CDNs. Those providers see a normal page request (your IP address and browser), just as with any website. They never receive your files.</p>
+            <p>When it opens, the page downloads its own code and styling: its stylesheets and the Vercel Web Analytics script come from this site itself, and JSZip (cdnjs.cloudflare.com), Lucide icons (unpkg.com) and the Inter font (Google Fonts) come from public CDNs. Those providers see a normal page request (your IP address and browser), just as with any website. They never receive your files.</p>
           </div>
           <div>
-            <h3 class="text-slate-900 font-semibold mb-1">No tracking</h3>
-            <p>No analytics, cookies, advertising pixels or fingerprinting scripts. Closing the tab discards every file and result.</p>
+            <h3 class="text-slate-900 font-semibold mb-1">Analytics</h3>
+            <p>PureMeta uses <strong class="text-slate-800">Vercel Web Analytics</strong> to count page views. It sends <strong class="text-slate-800">one request</strong> per visit, carrying the page address, the referring link if your browser sends one, your country and a coarse device type. It never receives your files, your file names or any metadata read from them &mdash; those are never part of any request. It sets no cookies, does not fingerprint you and cannot follow you to other sites. You can see that request listed, like every other, in the Zero-Upload Proof panel. No advertising pixels are used. Closing the tab discards every file and result.</p>
           </div>
           <div>
             <h3 class="text-slate-900 font-semibold mb-1">Optional local account</h3>
@@ -902,5 +917,8 @@
       </div>
     </div>
   </div>
+  <!-- Vercel Web Analytics. Counts page views only; the request it makes is
+       listed in the Zero-Upload Proof panel and described in the privacy panel. -->
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

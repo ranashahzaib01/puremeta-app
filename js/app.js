@@ -598,10 +598,19 @@ tabButtons.forEach(function (b) {
 var loadedAt = null;
 window.addEventListener('load', function () { loadedAt = performance.now(); });
 var UPLOAD_CAPABLE = { fetch: 1, xmlhttprequest: 1, beacon: 1 };
+// Vercel Web Analytics page-view ping. It is upload-capable, so it is counted
+// below like any other request; it is named so the number is not mistaken for
+// file data leaving the tab.
+var ANALYTICS_RE = /\/_vercel\/(insights|speed-insights)\b/;
 
 function renderProof() {
   var entries = (performance.getEntriesByType && performance.getEntriesByType('resource')) || [];
   var uploadCapable = entries.filter(function (e) { return UPLOAD_CAPABLE[e.initiatorType]; });
+  var analyticsPings = uploadCapable.filter(function (e) { return ANALYTICS_RE.test(e.name); }).length;
+  var otherUploads = uploadCapable.length - analyticsPings;
+  var uploadLabel = 'Upload-capable requests (fetch / XHR / beacon)';
+  if (analyticsPings && !otherUploads) uploadLabel += ' \u2014 the analytics page-view ping only, no file data';
+  else if (analyticsPings) uploadLabel += ' \u2014 ' + analyticsPings + ' analytics, ' + otherUploads + ' other';
   var afterLoad = loadedAt === null ? [] : entries.filter(function (e) { return e.startTime > loadedAt; });
   var stat = function (value, label, tone) {
     return '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3">' +
@@ -621,10 +630,10 @@ function renderProof() {
   proofBody.innerHTML =
     '<div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex items-center gap-3">' +
       '<span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>' +
-      '<div><div class="text-xl font-extrabold text-emerald-700">0 Bytes Uploaded</div>' +
-      '<div class="text-xs text-emerald-700/80">PureMeta contains no upload code. Every file is processed in this tab\'s memory.</div></div></div>' +
+      '<div><div class="text-xl font-extrabold text-emerald-700">0 Bytes of Your Files Uploaded</div>' +
+      '<div class="text-xs text-emerald-700/80">PureMeta has no code that sends a file anywhere. Every file is processed in this tab\'s memory.</div></div></div>' +
     '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">' +
-      stat(String(uploadCapable.length), 'Upload-capable requests (fetch / XHR / beacon)', uploadCapable.length ? 'text-amber-600' : 'text-emerald-600') +
+      stat(String(uploadCapable.length), uploadLabel, otherUploads ? 'text-amber-600' : 'text-emerald-600') +
       stat(String(afterLoad.length), 'Network requests after page load', 'text-slate-900') +
       stat(String(cleanedFiles.length), 'Files processed locally', 'text-slate-900') +
       stat(formatBytes(bytesProcessed), 'File data read locally', 'text-slate-900') +
@@ -634,7 +643,7 @@ function renderProof() {
       '<div class="rounded-xl border border-slate-200 p-3 overflow-x-auto">' +
         (rows ? '<table class="w-full text-[11px]"><tbody>' + rows + '</tbody></table>' : '<p class="text-xs text-slate-500">No resource requests recorded.</p>') +
       '</div>' +
-      '<p class="text-[11px] text-slate-500 mt-2">These are downloads of the page\'s own libraries and font (Tailwind, JSZip, Lucide, Inter). Font files may load late when a new weight is first shown; that is still a download. Your images are never part of any request.</p>' +
+      '<p class="text-[11px] text-slate-500 mt-2">These are the page\'s own stylesheets and scripts, its libraries and font (JSZip, Lucide, Inter), and one anonymous page-view ping to Vercel Web Analytics (<code>/_vercel/insights</code>), which records the page address, referrer, country and device type. Font files may load late when a new weight is first shown; that is still a download. Your images, their names and their metadata are never part of any request.</p>' +
     '</div>' +
     '<div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600 flex items-start gap-2">' +
       '<i data-lucide="wifi-off" class="w-4 h-4 text-slate-400 mt-px"></i>' +
