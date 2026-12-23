@@ -554,3 +554,52 @@ img, svg, canvas, video { max-width: 100%; }
 @media (max-width: 359px) {
   .pm-bytes-badge.pm-bytes-badge { display: none; }
 }
+
+/* --- 8. Mobile tap targets & the hero eyebrow pill ----------------------- */
+
+/* 8a. "0 Bytes" proof badge: 40px tall to match the account button and the
+   menu toggle beside it. The nav pill is a fixed h-14 (56px) with
+   items-center, so a 40px child cannot change the navbar's height. */
+@media (max-width: 767px) {
+  .pm-bytes-badge.pm-bytes-badge { min-height: 40px; }
+}
+
+/* 8b. Inline "Zero-Upload Proof" buttons sit inside a sentence, so they
+   cannot simply grow to 40px without opening a gap in the paragraph.
+   Padding grows the clickable border-box to 40px; the matching negative
+   margin keeps the element's margin-box - which is what the line box is
+   sized from - exactly as it was, so the text flow is untouched. */
+@media (max-width: 767px) {
+  .pm-tap40.pm-tap40 {
+    display: inline-block;
+    min-height: 40px;
+    padding-top: 0.53rem;      /* 8.5px: 23px + 17px = 40px */
+    padding-bottom: 0.53rem;
+    margin-top: -0.53rem;
+    margin-bottom: -0.53rem;
+  }
+}
+
+/* 8c. Hero eyebrow pill: at 11px the label needs 322px and wraps to two
+   lines on anything under 375px, which left the violet dot stranded on its
+   own as a separate flex item. Two changes:
+     - inline-block instead of inline-flex, so the dot flows inside the text
+       and stays welded to "C2PA" even if the label ever does wrap;
+     - a smaller type step (10px) so it fits one line down to 340px.
+   Usable width inside .pm-main-wrap is viewport - scrollbar - 24px padding,
+   i.e. 281px at a 320px viewport, and 10px needs ~287px: below 340px the
+   label wraps to two lines by design, with the dot still bound to "C2PA". */
+@media (max-width: 374px) {
+  .pm-eyebrow.pm-eyebrow {
+    display: inline-block;
+    text-align: center;
+    font-size: 10px;            /* label text: 256.6px */
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .pm-eyebrow.pm-eyebrow > span:first-child {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.25rem;
+  }
+}
