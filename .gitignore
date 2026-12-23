@@ -1,0 +1,6 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+
+# css/tailwind.css is intentionally NOT ignored: it is the prebuilt stylesheet
+# the site serves, so it must stay committed (Vercel runs no build step).

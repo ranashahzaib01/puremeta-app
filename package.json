@@ -1,0 +1,25 @@
+{
+  "name": "puremeta-app",
+  "version": "1.0.0",
+  "description": "PureMeta - local metadata remover. Static site; CSS is prebuilt and committed.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./build/tailwind.input.css -o ./css/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./build/tailwind.input.css -o ./css/tailwind.css --watch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ranashahzaib01/puremeta-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ranashahzaib01/puremeta-app/issues"
+  },
+  "homepage": "https://github.com/ranashahzaib01/puremeta-app#readme",
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  },
+  "private": true
+}

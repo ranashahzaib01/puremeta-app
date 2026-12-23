@@ -21,19 +21,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Tailwind: prebuilt with the Tailwind CLI and committed (no build step on
+       deploy). Regenerate with `npm run build:css` after changing any class in
+       index.html or js/*.js. Config, including the Inter font stack that the
+       page used to declare in a `tailwind.config` script, is in tailwind.config.js.
+       Keep Tailwind class names out of comments here: the CLI scans this file
+       as plain text, so a stray word can emit an unused rule.
+       styles.css MUST stay after this file: it overrides Tailwind utilities. -->
+  <link rel="stylesheet" href="css/tailwind.css" />
   <link rel="stylesheet" href="css/styles.css" />
 
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -742,7 +737,7 @@
           <p><strong class="text-slate-900">Your images and videos never leave your device.</strong> PureMeta has no server-side component. Files are read with the browser's File API and processed in memory with JavaScript. Nothing you add is uploaded, stored or logged.</p>
           <div>
             <h3 class="text-slate-900 font-semibold mb-1">What the page loads</h3>
-            <p>When it opens, the page downloads its own code and styling from public CDNs: Tailwind CSS (cdn.tailwindcss.com), JSZip (cdnjs.cloudflare.com), Lucide icons (unpkg.com) and the Inter font (Google Fonts). Those providers see a normal page request (your IP address and browser), just as with any website. They never receive your files.</p>
+            <p>When it opens, the page downloads its own code and styling: its stylesheets come from this site itself, and JSZip (cdnjs.cloudflare.com), Lucide icons (unpkg.com) and the Inter font (Google Fonts) come from public CDNs. Those providers see a normal page request (your IP address and browser), just as with any website. They never receive your files.</p>
           </div>
           <div>
             <h3 class="text-slate-900 font-semibold mb-1">No tracking</h3>
