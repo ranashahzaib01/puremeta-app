@@ -113,8 +113,8 @@ function renderCompare() {
   body.innerHTML = COMPARE_ROWS.map(function (r) {
     return '<tr>' +
       '<th scope="row" class="px-3 sm:px-5 py-3 text-left font-medium text-slate-700">' + escapeHtml(r[0]) + '</th>' +
-      '<td class="px-3 sm:px-5 py-3 bg-violet-50/50"><span class="inline-flex items-center gap-1.5 text-slate-800 font-medium"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-600"></i>' + escapeHtml(r[1]) + '</span></td>' +
-      '<td class="px-3 sm:px-5 py-3"><span class="inline-flex items-center gap-1.5 text-slate-500"><i data-lucide="circle-x" class="w-4 h-4 text-rose-400"></i>' + escapeHtml(r[2]) + '</span></td>' +
+      '<td data-col="pm" data-label="PureMeta (Local)" data-short="PureMeta" class="px-3 sm:px-5 py-3 bg-violet-50/50"><span class="inline-flex items-center gap-1.5 text-slate-800 font-medium"><i data-lucide="circle-check" class="w-4 h-4 text-emerald-600"></i>' + escapeHtml(r[1]) + '</span></td>' +
+      '<td data-col="other" data-label="Typical Cloud Tools" data-short="Others" class="px-3 sm:px-5 py-3"><span class="inline-flex items-center gap-1.5 text-slate-500"><i data-lucide="circle-x" class="w-4 h-4 text-rose-400"></i>' + escapeHtml(r[2]) + '</span></td>' +
       '</tr>';
   }).join('');
 }
